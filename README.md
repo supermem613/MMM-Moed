@@ -130,8 +130,8 @@ Events are sorted by start date and grouped into:
 | `Today` | Events starting today. |
 | `Tonight` | Yahrzeits that start this evening or are active on the starting night. |
 | `Tomorrow` | Events starting tomorrow. |
-| `This week` | Events within the next 7 days. |
-| `Later` | Events beyond the next 7 days, up to `maximumNumberOfDays`. |
+| `This week` | Events after tomorrow through Shabbat (Saturday) of the current week. |
+| `Later` | Events after this Shabbat, up to `maximumNumberOfDays`. |
 
 ### Badges
 
@@ -155,7 +155,7 @@ Consecutive full-day rows for the same observance collapse into one row. This ke
 | Feed rows | Display |
 | --- | --- |
 | `Shavuos I`, `Shavuos II` | `Shavuos` with a two-day date range. |
-| `Rosh Chodesh Tamuz`, `Rosh Chodesh Tamuz` | One `Rosh Chodesh Tamuz` row with `2 days`. |
+| `Rosh Chodesh Tamuz`, `Rosh Chodesh Tamuz` | One `Rosh Chodesh Tamuz` row with `Thu–Fri (2 days)`. |
 | `Pesach I` through `Pesach VIII` | One `Pesach` range when the days are consecutive in the feed. |
 
 Erev rows stay separate from the main observance.
@@ -168,7 +168,9 @@ Subtitles only show useful context:
 | --- | --- |
 | Erev/chag rows with timing | `starts Thu 7:54 PM`, `ends Sat 9:03 PM`, or `Thu 7:54 PM – Sat 9:03 PM`. |
 | Fast rows with timing | `fast 5:12 AM-8:44 PM`, or a begin/end-only variant if only one timing exists. |
-| Collapsed ranges without timing | `2 days`, `3 days`, etc. |
+| Collapsed ranges without timing | Weekday range and day count, such as `Thu–Fri (2 days)`. |
+| Timed rows in `This week` | Start time, such as `4:10 PM`. The left column shows the weekday. |
+| Timed rows in `Later` | Weekday and start time, such as `Mon 4:51 PM`. The left column shows the date. |
 | Rows without timing/range details in `Today`, `Tomorrow`, or `This week` | Blank subtitle line, preserving spacing. |
 | Rows without timing/range details in `Later` | Weekday, such as `Saturday`. |
 

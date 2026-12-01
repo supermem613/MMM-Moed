@@ -4,7 +4,7 @@
   "description": "MagicMirror module for a compact moed agenda",
   "main": "node_helper.js",
   "scripts": {
-    "test": "node tests/filter.test.js"
+    "test": "node tests/filter.test.js && node tests/agenda.test.js"
   },
   "license": "MIT",
   "dependencies": {

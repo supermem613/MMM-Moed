@@ -417,7 +417,7 @@ Module.register("MMM-Moed", {
       };
     }
 
-    if (observedDate.isBefore(today.clone().add(7, "days"), "day")) {
+    if (observedDate.isSameOrBefore(this.getEndOfWeek(today), "day")) {
       return {
         bucket: "week",
         when: observedDate.format("ddd"),
@@ -473,7 +473,11 @@ Module.register("MMM-Moed", {
     );
     target.meta =
       this.formatTimingMeta(target.timing) ||
-      this.formatRangeMeta(target.rangeCount);
+      this.formatRangeMeta(
+        moment(target.startMs, "x"),
+        moment(target.rangeEndMs, "x"),
+        target.rangeCount
+      );
   },
 
   isNextDay: function (previousMs, nextMs) {
@@ -507,24 +511,32 @@ Module.register("MMM-Moed", {
 
   getBucket: function (item) {
     if (item.bucket) return item.bucket;
+    return this.getDayBucket(moment(item.startMs, "x"));
+  },
 
-    var start = moment(item.startMs, "x");
+  getDayBucket: function (date) {
     var today = moment().startOf("day");
 
-    if (start.isSame(today, "day")) return "today";
-    if (start.isSame(today.clone().add(1, "day"), "day")) return "tomorrow";
-    if (start.isBefore(today.clone().add(7, "days"), "day")) return "week";
+    if (date.isSame(today, "day")) return "today";
+    if (date.isSame(today.clone().add(1, "day"), "day")) return "tomorrow";
+    if (date.isSameOrBefore(this.getEndOfWeek(today), "day")) return "week";
     return "later";
   },
 
-  formatWhen: function (start, fullDayEvent) {
-    if (!fullDayEvent) return start.format("h:mm A");
+  // The week ends on Shabbat (Saturday). It is fixed here so that the
+  // locale's first day of the week cannot move the "This week" boundary.
+  getEndOfWeek: function (today) {
+    return today.clone().add((6 - today.day() + 7) % 7, "days");
+  },
 
-    var today = moment().startOf("day");
-    if (start.isSame(today, "day")) return "Today";
-    if (start.isSame(today.clone().add(1, "day"), "day")) return "Tomorrow";
-    if (start.isBefore(today.clone().add(7, "days"), "day"))
-      return start.format("ddd");
+  formatWhen: function (start, fullDayEvent) {
+    var bucket = this.getDayBucket(start);
+    if (!fullDayEvent && (bucket === "today" || bucket === "tomorrow"))
+      return start.format("h:mm A");
+
+    if (bucket === "today") return "Today";
+    if (bucket === "tomorrow") return "Tomorrow";
+    if (bucket === "week") return start.format("ddd");
     return start.format("MMM D");
   },
 
@@ -535,7 +547,14 @@ Module.register("MMM-Moed", {
     return `${start.format("MMM D")}–${end.format("MMM D")}`;
   },
 
-  formatMeta: function () {
+  // Timed rows after tomorrow show the day or date on the left, so the
+  // start time moves to the subtitle.
+  formatMeta: function (start, fullDayEvent) {
+    if (fullDayEvent) return "";
+
+    var bucket = this.getDayBucket(start);
+    if (bucket === "week") return start.format("h:mm A");
+    if (bucket === "later") return start.format("ddd h:mm A");
     return "";
   },
 
@@ -565,8 +584,10 @@ Module.register("MMM-Moed", {
     return time.format("ddd h:mm A");
   },
 
-  formatRangeMeta: function (count) {
-    return `${count} days`;
+  // The day count is kept because a range of 7 days or more repeats a
+  // weekday (such as Tue–Tue).
+  formatRangeMeta: function (start, end, count) {
+    return `${start.format("ddd")}–${end.format("ddd")} (${count} days)`;
   },
 
   getCalendarsByUrl: function () {
